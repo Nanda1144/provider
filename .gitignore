@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local environment files (keep templates)
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Logs and local backups
+*.log
+*.dump
+*.backup
+
+# Tooling caches
+.vercel/
+.turbo/
+.eslintcache
+.DS_Store
+Thumbs.db
