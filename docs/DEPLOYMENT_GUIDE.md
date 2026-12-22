@@ -4,9 +4,9 @@ The repository is configured as one Vercel project with two Next.js services. Po
 
 ## Routing
 
-- `frontend` receives all public paths, including `/api/*`.
-- `backend` has no direct public rewrite. The frontend's Next.js API route forwards requests to it.
-- The frontend declares a service binding to `backend`. Vercel supplies `BACKEND_URL` at runtime. Do not set that variable in Vercel project settings.
+- Vercel routes `/api/*` directly to the `backend` service through the top-level rewrite.
+- All other paths go to the `frontend` service.
+- Do not set `BACKEND_URL` in Vercel project settings. Locally, the frontend's Next.js API route forwards `/api/*` to `http://127.0.0.1:4000` (or the value in `frontend/.env.local`).
 
 The browser continues to use same-origin `/api/*` paths. The backend retains its existing `/api/*` routes.
 
@@ -36,13 +36,13 @@ To run both services through the Vercel CLI from the repository root, stop the s
 vercel dev --local
 ```
 
-Local mode does not pull project environment variables from Vercel. Use the local backend environment file for the database and application configuration. The CLI injects the binding for the frontend.
+Local mode does not pull project environment variables from Vercel. Use the local backend environment file for the database and application configuration.
 
 ## Deploy
 
 1. Prepare the PostgreSQL database and apply the migrations and seed described in the README. Use a dedicated demo database.
 2. Import the repository into Vercel with the repository root as the project root. The root `vercel.json` declares both services.
-3. Configure the backend application environment variables in the Vercel project. Leave `BACKEND_URL` to the service binding.
+3. Configure the backend application environment variables in the Vercel project (`DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `PAYMENT_WEBHOOK_SECRET`, and the seed credentials). Do not set `BACKEND_URL`.
 4. Deploy the project and open its deployment URL.
 5. Submit an enquiry and check the dashboard. Record the verified deployment URL in the submission materials.
 

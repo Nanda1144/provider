@@ -11,18 +11,14 @@
       "root": "frontend/",
       "framework": "nextjs",
       "installCommand": "npm ci",
-      "buildCommand": "npm run build",
-      "bindings": [
-        {
-          "type": "service",
-          "service": "backend",
-          "format": "url",
-          "env": "BACKEND_URL"
-        }
-      ]
+      "buildCommand": "npm run build"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "backend" }
+    },
     {
       "source": "/(.*)",
       "destination": { "service": "frontend" }
