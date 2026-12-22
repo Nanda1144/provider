@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { RealtimeLeadEvent } from "@/types/api";
 
-export type ConnectionState = "connecting" | "connected" | "reconnecting" | "disconnected";
+export type ConnectionState = "connecting" | "connected" | "reconnecting" | "disconnected" | "polling";
 
 export function useRealtime(
   enabled: boolean,
@@ -19,6 +19,28 @@ export function useRealtime(
     if (!enabled) {
       setStatus("disconnected");
       return;
+    }
+
+    // Serverless instances do not share the in-process SSE broadcaster.
+    // Poll the persisted dashboard data in production.
+    if (process.env.NODE_ENV === "production") {
+      setStatus("polling");
+      const refresh = () => {
+        if (document.visibilityState === "visible") {
+          onEventRef.current({
+            type: "CONNECTED",
+            eventId: "poll",
+            timestamp: new Date().toISOString(),
+          });
+        }
+      };
+      refresh();
+      const interval = setInterval(refresh, 5000);
+      document.addEventListener("visibilitychange", refresh);
+      return () => {
+        clearInterval(interval);
+        document.removeEventListener("visibilitychange", refresh);
+      };
     }
 
     let eventSource: EventSource | null = null;

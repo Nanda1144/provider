@@ -180,7 +180,7 @@ export function ProviderSections({ providers }: ProviderSectionsProps) {
                     className="mt-1 text-xl font-semibold text-blue-800"
                     data-testid={`provider-${provider.providerCode}-leads-received`}
                   >
-                    {provider.leadsReceived}
+                    {provider.leads.length}
                   </p>
                 </div>
                 <div className="rounded-md border border-emerald-100 bg-emerald-50/60 px-3 py-2.5">

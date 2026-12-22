@@ -178,8 +178,6 @@ Returns the dashboard payload:
 
 - `summary`: `totalLeads`, `totalProviders`, `activeProviders`, `pendingAllocations`, `totalLeadsThisMonth`, `availableMonthlyCapacity`.
 - `providers`: provider list with current month quota (`leadsReceived`, `monthlyQuota`, `remainingQuota`, utilization, service coverage, active and subscription status) and `leads[]` — every received lead assignment with `allocationId`, `leadId`, `leadCode`, `customerName`, `mobileNumber`, `city`, `serviceType`, `description`, and `assignedAt` (newest first). The `/dashboard` provider sections use this payload for inline quota, received-lead lists, search, service filtering, and pagination.
-- `chartData`: per-provider `received`, `remaining`, `quota`.
-- `serviceBreakdown`: service name and enquiry count.
 - `pendingAllocations`: up to 100 open pending rows with lead/customer/service/reason/attempt data.
 - `notifications`: latest notification records.
 - `subscriptions`: latest 30 subscriptions with payment status, amount, provider, and timestamps.

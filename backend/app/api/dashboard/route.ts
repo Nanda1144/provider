@@ -21,7 +21,6 @@ export async function GET() {
       notifications,
       subscriptions,
       webhookEvents,
-      services,
     ] = await Promise.all([
       listProvidersWithLeads(),
       prisma.lead.count(),
@@ -55,10 +54,6 @@ export async function GET() {
         take: 30,
         include: { payment: { include: { provider: true } } },
       }),
-      prisma.service.findMany({
-        include: { _count: { select: { leads: true } } },
-        orderBy: { name: "asc" },
-      }),
     ]);
 
     const activeProviders = providers.filter((p) => p.isActive).length;
@@ -77,16 +72,6 @@ export async function GET() {
         availableMonthlyCapacity,
       },
       providers,
-      chartData: providers.map((p) => ({
-        name: p.name,
-        received: p.leadsReceived,
-        remaining: p.remainingQuota,
-        quota: p.monthlyQuota,
-      })),
-      serviceBreakdown: services.map((s) => ({
-        service: s.name,
-        count: s._count.leads,
-      })),
       pendingAllocations: pendingAllocations.map((pa) => ({
         id: pa.id,
         leadId: pa.leadId,

@@ -41,14 +41,14 @@ export function Header({
           <div className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs text-slate-600 sm:flex">
             <Radio
               className={`h-3.5 w-3.5 ${
-                connectionStatus === "connected"
+                (connectionStatus === "connected" || connectionStatus === "polling")
                   ? "text-emerald-600"
                   : connectionStatus === "reconnecting"
                   ? "text-amber-500"
                   : "text-slate-400"
               }`}
             />
-            <span>Live SSE:</span>
+            <span>Updates:</span>
             <StatusBadge status={connectionStatus} />
           </div>
         )}

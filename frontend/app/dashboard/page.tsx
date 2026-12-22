@@ -22,7 +22,6 @@ import { useLeads } from "@/hooks/use-leads";
 import { useRealtime } from "@/hooks/use-realtime";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
-import { AnalyticsCharts } from "@/components/dashboard/AnalyticsCharts";
 import { ProviderCard } from "@/components/providers/ProviderCard";
 import { ProviderTable } from "@/components/providers/ProviderTable";
 import { ProviderSections } from "@/components/providers/ProviderSections";
@@ -277,12 +276,6 @@ export default function DashboardPage() {
                 accent="emerald"
               />
             </section>
-
-            {/* Analytics Charts */}
-            <AnalyticsCharts
-              chartData={dashboard.chartData}
-              serviceBreakdown={dashboard.serviceBreakdown}
-            />
 
             {/* Provider Allocation Overview */}
             <section className="space-y-4">

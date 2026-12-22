@@ -1,6 +1,8 @@
-# Real-Time Updates (Server-Sent Events)
+# Dashboard updates
 
-## 1. Overview
+Production builds poll persisted dashboard data every five seconds. This supports updates across Vercel function instances. Development uses the SSE implementation described below.
+
+## 1. Development SSE overview
 
 Prowider uses Server-Sent Events (SSE) to push lead, quota, payment, subscription, provider, and notification updates to authenticated dashboards without polling. Implementation:
 
@@ -72,7 +74,7 @@ All broadcasts shown above occur **after** their database transaction commits (o
 - Dashboard data is a composite view (summary, providers, charts, pending allocations, notifications, subscriptions, payment events).
 - A server event that only names affected provider ids would require duplicating all aggregation logic in the browser.
 - Calling the existing read APIs after an event keeps server-side pagination/filtering authoritative and avoids drift.
-- Recharts and tables re-render from fresh data.
+- Tables and quota indicators re-render from fresh data.
 
 ## 6. Operational Characteristics
 

@@ -92,7 +92,7 @@ Admin-only controls for:
 | Layer | Technology |
 | :--- | :--- |
 | Frontend framework | Next.js `15.1.3` App Router, React `19`, TypeScript |
-| UI and charts | Tailwind CSS `3.4`, Lucide React, Recharts |
+| UI | Tailwind CSS `3.4`, Lucide React |
 | Forms and validation | React Hook Form, `@hookform/resolvers`, Zod |
 | Backend framework | Next.js API Routes, TypeScript, Zod |
 | Authentication | HMAC-signed HttpOnly cookie, `bcryptjs` password hashes |

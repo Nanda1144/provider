@@ -1,4 +1,4 @@
-import type { DashboardProvider, ServiceType } from "./provider";
+import type { DashboardProvider } from "./provider";
 import type { LeadRecord, NotificationRecord, PendingAllocation } from "./lead";
 import type { PaymentEventRecord, SubscriptionRecord } from "./subscription";
 
@@ -29,23 +29,9 @@ export interface DashboardSummary {
   availableMonthlyCapacity: number;
 }
 
-export interface DashboardChartPoint {
-  name: string;
-  received: number;
-  remaining: number;
-  quota: number;
-}
-
-export interface ServiceBreakdownPoint {
-  service: ServiceType;
-  count: number;
-}
-
 export interface DashboardResponse {
   summary: DashboardSummary;
   providers: DashboardProvider[];
-  chartData: DashboardChartPoint[];
-  serviceBreakdown: ServiceBreakdownPoint[];
   pendingAllocations: PendingAllocation[];
   notifications: NotificationRecord[];
   subscriptions: SubscriptionRecord[];
