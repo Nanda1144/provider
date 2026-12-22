@@ -26,7 +26,7 @@ Prowider accepts customer service enquiries and distributes each lead to three e
 | Database | PostgreSQL, Prisma |
 | Updates | SSE locally, five-second polling in production |
 | Tests | Node.js integration tests with a disposable PostgreSQL database |
-| Hosting | Two Vercel projects and a PostgreSQL host |
+| Hosting | One Vercel project with two services and a PostgreSQL host |
 
 ## Architecture
 
@@ -109,7 +109,7 @@ Configure the test database before running the last command. See [the testing re
 
 ## Vercel deployment
 
-Deploy the backend and frontend as separate Vercel projects from this repository. The backend needs access to the canonical `database/` directory during its build. The frontend needs the deployed backend URL in `BACKEND_URL`.
+Deploy the repository as one Vercel project using the root `vercel.json`. The frontend calls the internal backend through the `BACKEND_URL` service binding. See the deployment guide for local development and deployment steps.
 
 Follow [the Vercel deployment guide](docs/DEPLOYMENT_GUIDE.md) for settings and database setup.
 

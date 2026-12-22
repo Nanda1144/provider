@@ -1,84 +1,57 @@
-﻿# Vercel deployment guide
+﻿# Vercel Services deployment
 
-## Deployment layout
+The repository is configured as one Vercel project with two Next.js services. PostgreSQL stores application data.
 
-Create two Vercel projects from the same repository. The root `vercel.json` records the repository-level configuration. Each app also has its own `vercel.json` with its Next.js install and build commands. Select `backend` and `frontend` as the respective Vercel Root Directory settings. The backend hosts the API and the frontend hosts the user interface. PostgreSQL hosts all persistent application data.
+## Routing
 
-Vercel supports separate root directories for projects in a monorepo. The backend build also reads the canonical `database/prisma` directory outside its root.
+- `frontend` receives all public paths, including `/api/*`.
+- `backend` has no direct public rewrite. The frontend's Next.js API route forwards requests to it.
+- The frontend declares a service binding to `backend`. Vercel supplies `BACKEND_URL` at runtime. Do not set that variable in Vercel project settings.
 
-## 1. Prepare PostgreSQL
+The browser continues to use same-origin `/api/*` paths. The backend retains its existing `/api/*` routes.
 
-Create or select a PostgreSQL database for the demo. Obtain the runtime and migration connection URLs from your database host. Use a database dedicated to this application.
+## Local development
 
-From the repository root, configure `backend/.env` with the target database URLs and the application values shown in `backend/.env.example`. Apply migrations and seed the initial catalogue from a trusted local environment.
+Install dependencies from the repository root.
 
 ```powershell
-npm run db:generate
-npm run db:migrate
-npm run db:seed
+npm run setup
 ```
 
-For an existing production database, use `npm --prefix backend run prisma:deploy` for pending migrations. Review the target and take a backup before applying changes. The seed updates the catalogue and provider activation settings, so run it deliberately.
+Configure the backend's local environment file and PostgreSQL database as described in the README. For ordinary development, start both applications in separate terminals.
 
-## 2. Deploy the backend
+```powershell
+npm run dev:backend
+```
 
-Import the repository into Vercel and create a project with these settings.
+```powershell
+npm run dev:frontend
+```
 
-| Setting | Value |
-| --- | --- |
-| Root Directory | `backend` |
-| Framework | Next.js |
-| Node.js | 22.x |
-| Install Command | `npm ci` |
-| Build Command | `npm run build` |
-| Output Directory | Default |
+The frontend defaults to the local backend on port 4000. Set `BACKEND_URL` in `frontend/.env.local` if using another local port.
 
-Enable **Include source files outside of the Root Directory in the Build Step** so the build can read `database/prisma`.
+To run both services through the Vercel CLI from the repository root, stop the separate development servers and run
 
-Set the backend environment variables in the Vercel project settings.
+```powershell
+vercel dev --local
+```
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | Runtime PostgreSQL connection |
-| `DIRECT_URL` | Migration connection |
-| `AUTH_SECRET` | Application session configuration |
-| `PAYMENT_WEBHOOK_SECRET` | Payment simulation configuration |
-| `NEXT_PUBLIC_APP_URL` | Public frontend URL when available |
+Local mode does not pull project environment variables from Vercel. Use the local backend environment file for the database and application configuration. The CLI injects the binding for the frontend.
 
-Seed account variables are needed when running the seed locally. The build generates the Prisma client and compiles the application. It does not migrate or seed the database.
+## Deploy
 
-Deploy and record the backend project URL.
+1. Prepare the PostgreSQL database and apply the migrations and seed described in the README. Use a dedicated demo database.
+2. Import the repository into Vercel with the repository root as the project root. The root `vercel.json` declares both services.
+3. Configure the backend application environment variables in the Vercel project. Leave `BACKEND_URL` to the service binding.
+4. Deploy the project and open its deployment URL.
+5. Submit an enquiry and check the dashboard. Record the verified deployment URL in the submission materials.
 
-## 3. Deploy the frontend
+The backend build uses the canonical `database/prisma` files when available. In an isolated Vercel service build it can use the committed `backend/prisma` mirror. Keep the mirror synchronized with `npm run db:sync` after schema changes.
 
-Import the repository again as a second Vercel project.
+## Configuration reference
 
-| Setting | Value |
-| --- | --- |
-| Root Directory | `frontend` |
-| Framework | Next.js |
-| Node.js | 22.x |
-| Install Command | `npm ci` |
-| Build Command | `npm run build` |
-| Output Directory | Default |
+- [Vercel Services](https://vercel.com/docs/services)
+- [Service bindings](https://vercel.com/docs/services/bindings)
+- [Service configuration](https://vercel.com/docs/services/config-reference)
 
-Set `BACKEND_URL` to the deployed backend origin, such as `https://your-api.vercel.app`. Leave `NEXT_PUBLIC_API_BASE_URL` empty. The frontend rewrites its API requests to the backend. Deploy the frontend after the backend URL is available.
-
-Set the backend's `NEXT_PUBLIC_APP_URL` to the frontend URL and redeploy the backend if needed.
-
-## 4. Verify the demo
-
-1. Open the frontend URL and submit an enquiry at `/request-service`.
-2. Open `/dashboard` with the seeded administrator account.
-3. Submit another enquiry in a second tab and confirm that the dashboard refreshes.
-4. Check provider assignments, remaining quota and pending allocations.
-5. Use `/test-tools` to exercise the assignment simulations.
-6. Record the verified frontend and repository URLs in the README and submission checklist.
-
-Production dashboard updates use five-second polling of persisted data. The development SSE broadcaster is process-local and cannot provide cross-instance updates on Vercel.
-
-## References
-
-- [Vercel monorepo projects](https://vercel.com/docs/monorepos)
-- [Vercel build and root directory settings](https://vercel.com/docs/builds/configure-a-build)
-- [Vercel function duration limits](https://vercel.com/docs/functions/limitations)
+Services are in beta. If the CLI rejects the documented service syntax, check the installed CLI version and use a current Vercel CLI release.

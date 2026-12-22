@@ -23,7 +23,10 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
 
 const getBaseUrl = (): string => {
   if (typeof window !== "undefined") return "";
-  return process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
+  const backendUrl = process.env.BACKEND_URL ||
+    (process.env.VERCEL ? undefined : "http://127.0.0.1:4000");
+  if (!backendUrl) throw new Error("Backend service is unavailable");
+  return backendUrl.replace(/\/+$/, "");
 };
 
 function buildUrl(

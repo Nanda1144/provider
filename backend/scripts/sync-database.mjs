@@ -19,6 +19,13 @@ const targetDir = join(backendDir, "prisma");
 const files = ["schema.prisma", "seed.ts"];
 
 if (!existsSync(sourceDir)) {
+  // Vercel may build a service from its own directory. The committed Prisma
+  // mirror supplies the same schema and migrations in that build context.
+  if (process.env.VERCEL && files.every((file) => existsSync(join(targetDir, file))) &&
+      existsSync(join(targetDir, "migrations"))) {
+    console.log("[db:sync] Using committed Prisma mirror for the Vercel service build.");
+    process.exit(0);
+  }
   console.error(`[db:sync] Canonical database folder not found: ${sourceDir}`);
   process.exit(1);
 }
